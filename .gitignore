@@ -1,0 +1,22 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Node / frontend
+node_modules/
+dist/
+
+# .NET
+bin/
+obj/
+TestResults/
+
+# Java
+target/
+
+# Python
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
