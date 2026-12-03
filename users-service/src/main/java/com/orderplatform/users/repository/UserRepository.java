@@ -1,10 +1,8 @@
 package com.orderplatform.users.repository;
 
-import com.orderplatform.users.model.User;
+import com.orderplatform.users.model.UserEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
-
-public interface UserRepository {
-
-    List<User> findAll();
+/** Spring Data generates the PostgreSQL queries for this interface. */
+public interface UserRepository extends JpaRepository<UserEntity, String> {
 }

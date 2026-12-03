@@ -1,6 +1,7 @@
 package com.orderplatform.users.service;
 
 import com.orderplatform.users.model.User;
+import com.orderplatform.users.model.UserEntity;
 import com.orderplatform.users.model.UserRole;
 import com.orderplatform.users.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -27,9 +28,9 @@ class UserServiceTest {
     @Test
     void getAllUsers_returnsUsersSortedByFullNameIgnoringCase() {
         when(userRepository.findAll()).thenReturn(List.of(
-                new User("1", "priya nair", "p@example.com", UserRole.Support),
-                new User("2", "Ava Chen", "a@example.com", UserRole.Customer),
-                new User("3", "marcus Reed", "m@example.com", UserRole.Admin)
+                new UserEntity("1", "priya nair", "p@example.com", UserRole.Support),
+                new UserEntity("2", "Ava Chen", "a@example.com", UserRole.Customer),
+                new UserEntity("3", "marcus Reed", "m@example.com", UserRole.Admin)
         ));
 
         List<User> result = userService.getAllUsers();

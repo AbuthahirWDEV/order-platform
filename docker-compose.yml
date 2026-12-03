@@ -57,6 +57,15 @@ services:
 
   users-service:
     build: ./users-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: users
+      DB_USER: users_app
+      DB_PASSWORD: ${USERS_DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "8081:8081"
 
