@@ -28,3 +28,24 @@ export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> 
 
   return (await response.json()) as T;
 }
+
+/**
+ * Performs a POST request with a JSON body and parses the JSON response.
+ * Used for creating records, such as placing an order.
+ */
+export async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(
+      `Could not save to ${url} (HTTP ${response.status}).`,
+      response.status,
+    );
+  }
+
+  return (await response.json()) as T;
+}

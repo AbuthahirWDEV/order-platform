@@ -24,3 +24,8 @@ export interface Notification {
   channel: 'email' | 'sms';
   sentAt: string;
 }
+
+export interface CreateOrderRequest {
+  customerName: string;
+  totalAmount: number;
+}

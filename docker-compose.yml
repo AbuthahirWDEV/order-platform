@@ -1,3 +1,6 @@
+# Local stack: PostgreSQL plus the four application services.
+# Start everything with: docker compose up --build
+# Values such as passwords come from the .env file in this folder. Never commit .env.
 services:
   postgres:
     image: postgres:16-alpine
@@ -17,6 +20,54 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  notifications-service:
+    build: ./notifications-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: notifications
+      DB_USER: notifications_app
+      DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
+      NOTIFICATIONS_SEED_SAMPLE_DATA: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8003:8003"
+
+  orders-service:
+    build: ./orders-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: orders
+      DB_USER: orders_app
+      DB_PASSWORD: ${ORDERS_DB_PASSWORD}
+      Orders__SeedSampleData: "true"
+      # Inside the compose network the other services are reached by service name.
+      Notifications__BaseUrl: http://notifications-service:8003
+    depends_on:
+      postgres:
+        condition: service_healthy
+      notifications-service:
+        condition: service_started
+    ports:
+      - "5001:5001"
+
+  users-service:
+    build: ./users-service
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - orders-service
+      - notifications-service
+      - users-service
+    ports:
+      - "8080:8080"
 
 volumes:
   pgdata:

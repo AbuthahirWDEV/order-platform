@@ -14,17 +14,23 @@ def _notification(message: str, hours_ago: int) -> Notification:
     )
 
 
-def test_list_newest_first_orders_by_sent_at_descending() -> None:
-    store = NotificationStore(
-        [_notification("old", hours_ago=10), _notification("new", hours_ago=1)]
-    )
+def test_list_newest_first_orders_by_sent_at_descending(store: NotificationStore) -> None:
+    store.add(_notification("old", hours_ago=10))
+    store.add(_notification("new", hours_ago=1))
 
     assert [item.message for item in store.list_newest_first()] == ["new", "old"]
 
 
-def test_add_appends_to_store() -> None:
-    store = NotificationStore()
-
+def test_add_persists_notification(store: NotificationStore) -> None:
     store.add(_notification("first", hours_ago=1))
 
-    assert len(store.list_newest_first()) == 1
+    stored = store.list_newest_first()
+    assert len(stored) == 1
+    assert stored[0].channel == Channel.SMS
+    assert stored[0].sent_at.tzinfo is not None
+
+
+def test_count_reflects_rows(store: NotificationStore) -> None:
+    assert store.count() == 0
+    store.add(_notification("only", hours_ago=1))
+    assert store.count() == 1

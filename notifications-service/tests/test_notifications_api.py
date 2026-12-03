@@ -25,8 +25,8 @@ def test_list_notifications_is_newest_first(client: TestClient) -> None:
     assert timestamps == sorted(timestamps, reverse=True)
 
 
-def test_list_notifications_empty_when_seeding_disabled() -> None:
-    app = create_app(Settings(seed_sample_data=False))
+def test_list_notifications_empty_when_seeding_disabled(migrated_database: str, engine) -> None:
+    app = create_app(Settings(database_url=migrated_database, seed_sample_data=False))
     with TestClient(app) as client:
         response = client.get("/api/notifications")
 
@@ -39,3 +39,28 @@ def test_healthz_reports_ok(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_create_notification_is_saved_and_listed(client: TestClient) -> None:
+    response = client.post(
+        "/api/notifications",
+        json={"orderId": "ord-42", "customerName": "Ava Chen"},
+    )
+
+    assert response.status_code == 201
+    created = response.json()
+    assert created["orderId"] == "ord-42"
+    assert created["channel"] == "email"
+    assert "Ava Chen" in created["message"]
+
+    listed = client.get("/api/notifications").json()
+    assert listed[0]["id"] == created["id"]
+
+
+def test_create_notification_rejects_blank_customer_name(client: TestClient) -> None:
+    response = client.post(
+        "/api/notifications",
+        json={"orderId": "ord-42", "customerName": "   "},
+    )
+
+    assert response.status_code == 422

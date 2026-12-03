@@ -44,8 +44,7 @@ def test_build_notification_rejects_missing_or_invalid_fields(payload: dict) -> 
         build_notification(payload)
 
 
-def test_handle_message_stores_notification_from_json_bytes() -> None:
-    store = NotificationStore()
+def test_handle_message_stores_notification_from_json_bytes(store: NotificationStore) -> None:
     body = json.dumps({"orderId": "abc-123", "customerName": "Ava Chen"}).encode("utf-8")
 
     handle_order_placed_message(store, body)
@@ -55,8 +54,7 @@ def test_handle_message_stores_notification_from_json_bytes() -> None:
     assert stored[0].order_id == "abc-123"
 
 
-def test_handle_message_rejects_invalid_json() -> None:
-    store = NotificationStore()
+def test_handle_message_rejects_invalid_json(store: NotificationStore) -> None:
 
     with pytest.raises(InvalidOrderMessage, match="not valid JSON"):
         handle_order_placed_message(store, "{not json")
@@ -64,8 +62,7 @@ def test_handle_message_rejects_invalid_json() -> None:
     assert store.list_newest_first() == []
 
 
-def test_handle_message_rejects_non_object_json() -> None:
-    store = NotificationStore()
+def test_handle_message_rejects_non_object_json(store: NotificationStore) -> None:
 
     with pytest.raises(InvalidOrderMessage, match="JSON object"):
         handle_order_placed_message(store, "[1, 2, 3]")

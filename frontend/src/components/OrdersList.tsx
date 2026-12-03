@@ -13,6 +13,7 @@ import { fetchOrders } from '../api/orders';
 import { useResource } from '../hooks/useResource';
 import type { Order } from '../types';
 import { DataState } from './DataState';
+import { PlaceOrderForm } from './PlaceOrderForm';
 import { formatCurrency, formatDate, shortId } from '../format';
 
 const statusColor: Record<Order['status'], ChipProps['color']> = {
@@ -27,6 +28,8 @@ export function OrdersList() {
   const { data, error, loading, reload } = useResource(fetchOrders);
 
   return (
+    <>
+      <PlaceOrderForm onPlaced={reload} />
     <DataState
       loading={loading}
       error={error}
@@ -72,5 +75,6 @@ export function OrdersList() {
         </TableContainer>
       )}
     </DataState>
+    </>
   );
 }
